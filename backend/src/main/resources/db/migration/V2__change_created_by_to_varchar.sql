@@ -1,0 +1,3 @@
+
+ALTER TABLE users
+    ALTER COLUMN created_by TYPE VARCHAR(100);

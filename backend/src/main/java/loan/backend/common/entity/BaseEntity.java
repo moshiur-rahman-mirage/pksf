@@ -1,4 +1,4 @@
-package loan.backend.common;
+package loan.backend.common.entity;
 
 import jakarta.persistence.*;
 import org.springframework.data.annotation.CreatedBy;
