@@ -18,7 +18,7 @@ import java.time.Duration;
 
 @Service
 public class AuthService {
-
+    private final LoginAttemptService loginAttemptService;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
@@ -26,11 +26,12 @@ public class AuthService {
     private final StringRedisTemplate redisTemplate;
 
     public AuthService(
-            UserRepository userRepository,
+            LoginAttemptService loginAttemptService, UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             RefreshTokenStore refreshTokenStore, StringRedisTemplate redisTemplate
     ) {
+        this.loginAttemptService = loginAttemptService;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
@@ -39,6 +40,14 @@ public class AuthService {
     }
 
     public LoginResponse login(LoginRequest request) {
+        String email = request.email().trim().toLowerCase();
+        if(loginAttemptService.isLocked(email)){
+            throw new ResponseStatusException(
+                    HttpStatus.TOO_MANY_REQUESTS,
+                    "Account temporarily locked. Try again in "
+                            + loginAttemptService.retryAfterSeconds(email) + " seconds"
+            );
+        }
 
         User user = userRepository
                 .findByEmail(request.email())
@@ -51,7 +60,7 @@ public class AuthService {
         )) {
             throw unauthorized();
         }
-
+        loginAttemptService.reset(email);
         return issueTokenPair(user);
     }
 

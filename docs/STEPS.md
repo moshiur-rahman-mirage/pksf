@@ -32,37 +32,37 @@ pksf/
 
 ## Stage 0 – Setup (Day 1)
 
-- [ ] **0.1 Install tools.** JDK 21, Maven, Node 20+, Docker Desktop, Git, IntelliJ/VS Code. *Done when:* `java -version`, `mvn -v`, `node -v`, `docker -v` all print versions.
-- [ ] **0.2 Create the repo.** `git init` in `D:\Learning\pksf` (the repo root is this folder, not a nested `plst/`). The folders `backend/`, `frontend/`, `docs/` and `.github/workflows/` already exist, as do `.gitignore`, `docker-compose.yml` and the three `.env.example` files. Add a README with a one-line description. Push to GitHub (public). *Done when:* the repo is visible on GitHub and `.env` is not in it.
-- [ ] **0.3 Generate the backend.** On start.spring.io pick Maven, Java 21, and the dependencies Web, Validation, JPA, PostgreSQL, Flyway, Security, Redis, MongoDB, Actuator, Lombok. Unzip into `backend/`. *Done when:* `mvn spring-boot:run` starts (it may fail on DB, which is fine for now).
-- [ ] **0.4 Write `docker-compose.yml`** with only `postgres`, `redis` and `mongo`, plus a `.env` file for the passwords. *Done when:* `docker compose up -d` and `docker compose ps` show all 3 healthy.
-- [ ] **0.5 Connect the app to the databases** in `application-dev.yml`. *Done when:* the app starts and `GET /actuator/health` returns `UP`.
-- [ ] **0.6 Create the frontend.** `npm create vite@latest frontend -- --template react-ts`, then install react-router-dom, @tanstack/react-query, axios, react-hook-form, zod. *Done when:* `npm run dev` shows the Vite page.
+- [x] **0.1 Install tools.** JDK 21, Maven, Node 20+, Docker Desktop, Git, IntelliJ/VS Code. *Done when:* `java -version`, `mvn -v`, `node -v`, `docker -v` all print versions.
+- [x] **0.2 Create the repo.** `git init` in `D:\Learning\pksf` (the repo root is this folder, not a nested `plst/`). The folders `backend/`, `frontend/`, `docs/` and `.github/workflows/` already exist, as do `.gitignore`, `docker-compose.yml` and the three `.env.example` files. Add a README with a one-line description. Push to GitHub (public). *Done when:* the repo is visible on GitHub and `.env` is not in it.
+- [x] **0.3 Generate the backend.** On start.spring.io pick Maven, Java 21, and the dependencies Web, Validation, JPA, PostgreSQL, Flyway, Security, Redis, MongoDB, Actuator, Lombok. Unzip into `backend/`. *Done when:* `mvn spring-boot:run` starts (it may fail on DB, which is fine for now).
+- [x] **0.4 Write `docker-compose.yml`** with only `postgres`, `redis` and `mongo`, plus a `.env` file for the passwords. *Done when:* `docker compose up -d` and `docker compose ps` show all 3 healthy.
+- [x] **0.5 Connect the app to the databases** in `application-dev.yml`. *Done when:* the app starts and `GET /actuator/health` returns `UP`.
+- [x] **0.6 Create the frontend.** `npm create vite@latest frontend -- --template react-ts`, then install react-router-dom, @tanstack/react-query, axios, react-hook-form, zod. *Done when:* `npm run dev` shows the Vite page.
 - [ ] **0.7 Add a CI skeleton.** A `.github/workflows/ci.yml` that runs `mvn -q verify` and `npm run build`. *Done when:* the GitHub Actions run is green.
 
 ---
 
 ## Stage 1 – Backend foundation (Day 2)
 
-- [ ] **1.1 Package layout.** Create `common`, `config`, `auth`, `user`, `po`, `branch`, `member`, `product`, `loan`, `repayment`, `report`, `audit`.
-- [ ] **1.2 Base entity.** `BaseEntity` with `id`, `createdAt`, `updatedAt`, `createdBy` and `@Version`. Enable JPA auditing.
-- [ ] **1.3 Flyway V1.** Create the `users` table. Set `ddl-auto=validate`. *Done when:* the app starts and the table exists in Postgres.
+- [x] **1.1 Package layout.** Create `common`, `config`, `auth`, `user`, `po`, `branch`, `member`, `product`, `loan`, `repayment`, `report`, `audit`.
+- [x] **1.2 Base entity.** `BaseEntity` with `id`, `createdAt`, `updatedAt`, `createdBy` and `@Version`. Enable JPA auditing.
+- [x] **1.3 Flyway V1.** Create the `users` table. Set `ddl-auto=validate`. *Done when:* the app starts and the table exists in Postgres.
 - [ ] **1.4 Error handling.** `@RestControllerAdvice` returning RFC 7807 JSON for validation (400), not found (404), conflict (409) and generic (500). *Done when:* a bad request returns the JSON error body.
-- [ ] **1.5 Swagger.** Add springdoc-openapi. *Done when:* `/swagger-ui.html` opens.
-- [ ] **1.6 First test.** A `@SpringBootTest` with Testcontainers Postgres that just loads the context. *Done when:* `mvn verify` passes.
+- [x] **1.5 Swagger.** Add springdoc-openapi. *Done when:* `/swagger-ui.html` opens.
+- [x] **1.6 First test.** A `@SpringBootTest` with Testcontainers Postgres that just loads the context. *Done when:* `mvn verify` passes.
 
 ---
 
 ## Stage 2 – Authentication (Days 2–3) · FR-AUTH-01..05, 08
 
-- [ ] **2.1 User entity + repository + roles enum.**
-- [ ] **2.2 Seed an admin user** via a Flyway migration, with a BCrypt hash.
-- [ ] **2.3 `POST /auth/login`.** Verify the password and return an access JWT (15 min). Use the jjwt library.
-- [ ] **2.4 JWT filter.** Parse the token and set the SecurityContext. *Done when:* a protected endpoint returns 401 without a token and 200 with one.
-- [ ] **2.5 Refresh token.** Store `refresh:{userId}:{jti}` in Redis (7 days). Add `POST /auth/refresh` with rotation.
-- [ ] **2.6 `POST /auth/logout`.** Delete the refresh token from Redis.
-- [ ] **2.7 Method security.** `@EnableMethodSecurity` and `@PreAuthorize("hasRole('SUPER_ADMIN')")` on a `/users` endpoint. *Done when:* a non-admin gets 403.
-- [ ] **2.8 User CRUD** (admin only), with validation.
+- [x] **2.1 User entity + repository + roles enum.**
+- [x] **2.2 Seed an admin user** via a Flyway migration, with a BCrypt hash.
+- [x] **2.3 `POST /auth/login`.** Verify the password and return an access JWT (15 min). Use the jjwt library.
+- [x] **2.4 JWT filter.** Parse the token and set the SecurityContext. *Done when:* a protected endpoint returns 401 without a token and 200 with one.
+- [x] **2.5 Refresh token.** Store `refresh:{userId}:{jti}` in Redis (7 days). Add `POST /auth/refresh` with rotation.
+- [x] **2.6 `POST /auth/logout`.** Delete the refresh token from Redis.
+- [x] **2.7 Method security.** `@EnableMethodSecurity` and `@PreAuthorize("hasRole('SUPER_ADMIN')")` on a `/users` endpoint. *Done when:* a non-admin gets 403.
+- [x] **2.8 User CRUD** (admin only), with validation.
 - [ ] **2.9 Tests.** Login success, login failure, expired token, wrong role.
 - [ ] **2.10 Optional lockout** (FR-AUTH-06): count failures in Redis.
 
