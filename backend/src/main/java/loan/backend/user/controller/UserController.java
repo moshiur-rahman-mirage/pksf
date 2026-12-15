@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/users")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('SUPER_ADMIN')")
-@SecurityRequirement(name = "bearerAuth")
 public class UserController {
 
     private final UserService userService;

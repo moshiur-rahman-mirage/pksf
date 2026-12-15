@@ -39,7 +39,7 @@ public class User extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, length = 30)
-    private UserRole role = UserRole.MEMBER;
+    private UserRole role = UserRole.PKSF_VIEWER;
 
     @Column(name = "enabled", nullable = false)
     private boolean enabled = true;
@@ -47,7 +47,7 @@ public class User extends BaseEntity {
     @PrePersist
     protected void prePersist() {
         if (role == null) {
-            role = UserRole.MEMBER;
+            role = UserRole.PKSF_VIEWER;
         }
     }
 }
