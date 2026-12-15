@@ -4,6 +4,8 @@ import jakarta.validation.Valid;
 import loan.backend.common.web.SortWhitelist;
 import loan.backend.config.AccessRules;
 import loan.backend.product.dto.CreateProductRequest;
+import loan.backend.product.dto.PreviewRequest;
+import loan.backend.product.dto.PreviewResponse;
 import loan.backend.product.dto.ProductResponse;
 import loan.backend.product.dto.ProductStatusRequest;
 import loan.backend.product.dto.UpdateProductRequest;
@@ -57,6 +59,12 @@ public class ProductController {
     @PreAuthorize(AccessRules.MANAGE_ALL)
     public ProductResponse update(@PathVariable Long id, @Valid @RequestBody UpdateProductRequest req) {
         return productService.update(id, req);
+    }
+
+    /** Read-only: calculates a sample schedule and saves nothing, so it uses the read access rule. */
+    @PostMapping("/{id}/preview")
+    public PreviewResponse preview(@PathVariable Long id, @Valid @RequestBody PreviewRequest req) {
+        return productService.preview(id, req);
     }
 
     @PatchMapping("/{id}/status")
