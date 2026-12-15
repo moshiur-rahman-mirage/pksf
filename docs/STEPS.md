@@ -1,4 +1,4 @@
-# Bite-Sized Steps to Build PLST
+, # Bite-Sized Steps to Build PLST
 Follow in order. Each step is about 15–60 minutes. Tick the box only when its **Done when** check passes. Details for each feature are in `SRS_PO_Loan_Savings_Tracker.md`. The FR-xx codes below refer to it.
 
 **Project structure (repo root = `D:\Learning\pksf`)**
@@ -64,7 +64,7 @@ pksf/
 - [x] **2.7 Method security.** `@EnableMethodSecurity` and `@PreAuthorize("hasRole('SUPER_ADMIN')")` on a `/users` endpoint. *Done when:* a non-admin gets 403.
 - [x] **2.8 User CRUD** (admin only), with validation.
 - [ ] **2.9 Tests.** Login success, login failure, expired token, wrong role.
-- [ ] **2.10 Optional lockout** (FR-AUTH-06): count failures in Redis.
+- [x] **2.10 Optional lockout** (FR-AUTH-06): count failures in Redis.
 
 ---
 
@@ -79,23 +79,23 @@ Repeat this mini-loop for each entity (PO → Branch → Member):
 5. Controller with pagination, sort and filters, using `Specification`.
 6. Unit test for the service and a `@WebMvcTest` for the controller.
 
-- [ ] **3.1 PO** (FR-PO-01/02). *Done when:* `GET /pos?district=Dhaka&page=0&size=10` works.
-- [ ] **3.2 Branch** under a PO (FR-BR-01).
-- [ ] **3.3 Field officer** linked to user and branch (FR-BR-02).
-- [ ] **3.4 Data-scope rule** (FR-AUTH-05). Resolve the current user's PO/branch and filter every query by it. *Done when:* a test shows an officer from Branch A gets 403/404 for Branch B data.
-- [ ] **3.5 Member** (FR-MEM-01/02/03/05). Add a custom NID validator and duplicate detection. *Done when:* a duplicate NID returns 409.
-- [ ] **3.6 Member search.** Search by name, NID or phone.
+- [x] **3.1 PO** (FR-PO-01/02). *Done when:* `GET /pos?district=Dhaka&page=0&size=10` works.
+- [x] **3.2 Branch** under a PO (FR-BR-01).
+- [x] **3.3 Field officer** linked to user and branch (FR-BR-02).
+- [x] **3.4 Data-scope rule** (FR-AUTH-05). Resolve the current user's PO/branch and filter every query by it. *Done when:* a test shows an officer from Branch A gets 403/404 for Branch B data.
+- [x] **3.5 Member** (FR-MEM-01/02/03/05). Add a custom NID validator and duplicate detection. *Done when:* a duplicate NID returns 409.
+- [x] **3.6 Member search.** Search by name, NID or phone.
 
 ---
 
 ## Stage 4 – Loan products and schedule engine (Days 7–8) · FR-PRD, FR-RP-01
 
-- [ ] **4.1 Loan product** CRUD (FR-PRD-01/03).
-- [ ] **4.2 `ScheduleCalculator` interface** with `schedule(principal, rate, n, frequency, startDate)`.
-- [ ] **4.3 `FlatCalculator`.** Test with a hand-calculated example, for example 12,000 at 12% for 12 months.
-- [ ] **4.4 `DecliningCalculator`.** Use the EMI formula. Test that the sum of principal equals the loan amount exactly.
-- [ ] **4.5 Rounding.** `BigDecimal`, HALF_UP, with the last installment absorbing the residue. Add a test.
-- [ ] **4.6 Preview endpoint.** `POST /loan-products/{id}/preview` returns a sample schedule.
+- [x] **4.1 Loan product** CRUD (FR-PRD-01/03).
+- [x] **4.2 `ScheduleCalculator` interface** with `schedule(principal, rate, n, frequency, startDate)`.
+- [x] **4.3 `FlatCalculator`.** Test with a hand-calculated example, for example 12,000 at 12% for 12 months.
+- [x] **4.4 `DecliningCalculator`.** Use the EMI formula. Test that the sum of principal equals the loan amount exactly.
+- [x] **4.5 Rounding.** `BigDecimal`, HALF_UP, with the last installment absorbing the residue. Add a test.
+- [x] **4.6 Preview endpoint.** `POST /loan-products/{id}/preview` returns a sample schedule.
 
 ---
 
