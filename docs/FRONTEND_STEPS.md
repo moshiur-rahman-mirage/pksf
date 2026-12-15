@@ -49,43 +49,43 @@ frontend/src/
 ├─ routes/       # router config
 ├─ types/        # shared TS types (Page<T>, ApiError, Role ...)
 └─ main.tsx
-```
 
+```
 ---
 
 ## Phase F0 – Project setup and warm-up
 
-- [ ] **F0.1 Run backend and frontend side by side.**
+- [x] **F0.1 Run backend and frontend side by side.**
   *Goal:* both servers up. *Do:* `docker compose up -d` at the repo root, start the backend (IntelliJ or `mvnw spring-boot:run`), then `npm run dev` in `frontend/`. Open Swagger and log in once there with the seeded admin (see the Flyway seed migration for the email).
   *Done when:* Swagger shows endpoints, Vite page opens on `localhost:5173`.
 
-- [ ] **F0.2 Install the libraries.** Step 0.6 of `STEPS.md` was ticked, but `package.json` does not list them yet.
+- [x] **F0.2 Install the libraries.** Step 0.6 of `STEPS.md` was ticked, but `package.json` does not list them yet.
   *Do:* `npm i react-router-dom @tanstack/react-query axios react-hook-form zod @hookform/resolvers` and `npm i -D tailwindcss @tailwindcss/vite`. Follow the Tailwind + Vite guide (add the plugin in `vite.config.ts`, add `@import "tailwindcss";` to `index.css`).
   *Learn:* what a dependency vs devDependency is.
   *Done when:* a `<h1 className="text-3xl font-bold text-blue-600">` renders big and blue.
 
-- [ ] **F0.3 Clean the template.** Delete `App.css`, the demo logos and the counter code. Make `App.tsx` render just "PLST".
+- [x] **F0.3 Clean the template.** Delete `App.css`, the demo logos and the counter code. Make `App.tsx` render just "PLST".
   *Done when:* page shows only "PLST" and `npm run build` and `npm run lint` pass.
 
-- [ ] **F0.4 Env file and path alias.** Create `frontend/.env.example` and `.env` with `VITE_API_URL=/api`. Add the alias `@` → `src` in `vite.config.ts` and `tsconfig.app.json` (`paths`).
+- [x] **F0.4 Env file and path alias.** Create `frontend/.env.example` and `.env` with `VITE_API_URL=/api`. Add the alias `@` → `src` in `vite.config.ts` and `tsconfig.app.json` (`paths`).
   *Learn:* only `VITE_*` variables reach the browser; never put secrets here.
   *Done when:* `import x from '@/lib/x'` works and `import.meta.env.VITE_API_URL` prints `/api`.
 
-- [ ] **F0.5 Vite dev proxy (replaces CORS).** In `vite.config.ts` add `server.proxy` so `/api/*` goes to `http://localhost:8088/*` (strip the `/api` prefix with `rewrite`).
+- [x] **F0.5 Vite dev proxy (replaces CORS).** In `vite.config.ts` add `server.proxy` so `/api/*` goes to `http://localhost:8088/*` (strip the `/api` prefix with `rewrite`).
   *Learn:* the browser thinks it talks to its own origin, so no CORS. In production nginx will do the same job (Stage 11.2).
   *Done when:* opening `http://localhost:5173/api/actuator/health` in the browser shows `{"status":"UP"}`.
 
-- [ ] **F0.6 Create the folder skeleton** from the layout above (empty folders with a `.gitkeep` are fine) and write the shared types in `src/types/`: `Page<T>`, `ApiError`, `Role`, `PageParams`.
+- [x] **F0.6 Create the folder skeleton** from the layout above (empty folders with a `.gitkeep` are fine) and write the shared types in `src/types/`: `Page<T>`, `ApiError`, `Role`, `PageParams`.
   *Done when:* `tsc` passes and you can explain what `Page<T>` is for.
 
 ---
 
 ## Phase F1 – Axios and authentication (maps to 9.1, 9.2)
 
-- [ ] **F1.1 Plain Axios instance.** `src/api/client.ts`: `axios.create({ baseURL: import.meta.env.VITE_API_URL })`.
+- [x] **F1.1 Plain Axios instance.** `src/api/client.ts`: `axios.create({ baseURL: import.meta.env.VITE_API_URL })`.
   *Done when:* calling `client.get('/actuator/health')` from `App.tsx` (temporary `useEffect`) logs `UP` in the console. Remove after.
 
-- [ ] **F1.2 Token store.** `src/auth/tokenStore.ts`: module-level variables for `accessToken` and `refreshToken` with `get/set/clear`.
+- [x] **F1.2 Token store.** `src/auth/tokenStore.ts`: module-level variables for `accessToken` and `refreshToken` with `get/set/clear`.
   *Learn:* why not `localStorage` (XSS can read it). The SRS wants access token in memory. Because the backend returns the refresh token in the body, keep it in memory too for now, and accept that a page reload logs the user out. Decide later whether to use `sessionStorage` for the refresh token (write the trade-off in your notes).
   *Done when:* you can set and read tokens from the browser console via a temporary `window.__t = tokenStore`.
 
