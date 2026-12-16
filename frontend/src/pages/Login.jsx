@@ -15,7 +15,7 @@ function getLoginError(err) {
     return err.response?.data?.detail ?? "Login failed. Please try again.";
 }
 export default function Login() {
-    const { login, isAuthenticated } = useAuth();
+    const { login, isAuthenticated, loading } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -36,6 +36,11 @@ export default function Login() {
             navigate(from, { replace: true });
         },
     });
+
+    // don't flash the form while a reload is restoring the session
+    if (loading) {
+        return <p className="p-8 text-center text-gray-600">Restoring session...</p>;
+    }
 
     if (isAuthenticated) {
         return <Navigate to={from} replace />;
