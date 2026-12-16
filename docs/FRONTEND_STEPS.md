@@ -89,26 +89,26 @@ frontend/src/
   *Learn:* why not `localStorage` (XSS can read it). The SRS wants access token in memory. Because the backend returns the refresh token in the body, keep it in memory too for now, and accept that a page reload logs the user out. Decide later whether to use `sessionStorage` for the refresh token (write the trade-off in your notes).
   *Done when:* you can set and read tokens from the browser console via a temporary `window.__t = tokenStore`.
 
-- [ ] **F1.3 Login API + JWT decode.** `src/api/auth.ts` with `login(email, password)`, `refresh()`, `logout()`. Write `decodeJwt(token)` (split on `.`, base64url-decode the middle part, `JSON.parse`) returning `{sub, email, role, exp}`.
+- [x] **F1.3 Login API + JWT decode.** `src/api/auth.ts` with `login(email, password)`, `refresh()`, `logout()`. Write `decodeJwt(token)` (split on `.`, base64url-decode the middle part, `JSON.parse`) returning `{sub, email, role, exp}`.
   *Learn:* a JWT is three base64 parts; decoding is **not** verifying. The server verifies.
   *Done when:* a temporary button logs the decoded role `SUPER_ADMIN` after logging in with the seeded admin.
 
-- [ ] **F1.4 Request interceptor.** Add `Authorization: Bearer <token>` on every request if a token exists.
+- [x] **F1.4 Request interceptor.** Add `Authorization: Bearer <token>` on every request if a token exists.
   *Done when:* after login, `GET /users` through the client returns 200 (and 401 before login).
 
-- [ ] **F1.5 Response interceptor with refresh and retry.** On 401 (and the request is not `/auth/*` and not already retried): call refresh once, store the new tokens, replay the original request. If refresh fails, clear tokens and redirect to `/login`. Make sure 5 parallel 401s trigger **one** refresh (share a single "refresh promise").
+- [x] **F1.5 Response interceptor with refresh and retry.** On 401 (and the request is not `/auth/*` and not already retried): call refresh once, store the new tokens, replay the original request. If refresh fails, clear tokens and redirect to `/login`. Make sure 5 parallel 401s trigger **one** refresh (share a single "refresh promise").
   *Learn:* interceptors, promises, race conditions. This is the hardest step in the phase; take your time.
   *Done when:* temporarily set the access token to `"garbage"`, call `/users`, and it still succeeds (the network tab shows 401 → refresh → 200).
 
-- [ ] **F1.6 AuthContext.** `AuthProvider` exposing `user` (`{email, role}` or `null`), `login()`, `logout()`, `isAuthenticated`. Derive `user` from the decoded access token.
+- [x] **F1.6 AuthContext.** `AuthProvider` exposing `user` (`{email, role}` or `null`), `login()`, `logout()`, `isAuthenticated`. Derive `user` from the decoded access token.
   *Learn:* React context, custom hook `useAuth()`.
   *Done when:* any component can call `useAuth()` and show the current email.
 
-- [ ] **F1.7 Query client setup.** Wrap the app in `QueryClientProvider`. Set sane defaults (`retry: false` for 4xx, `staleTime` 30 s).
+- [x] **F1.7 Query client setup.** Wrap the app in `QueryClientProvider`. Set sane defaults (`retry: false` for 4xx, `staleTime` 30 s).
   *Learn:* server state vs UI state. Read the TanStack Query "Important defaults" page.
   *Done when:* the app still renders, and the React Query devtools (optional) open.
 
-- [ ] **F1.8 Login page.** Route `/login`. Form with email + password using React Hook Form + Zod (email format, password required). Show the server error (wrong password, locked account after 5 failures) in a red box. Disable the button while submitting.
+- [x] **F1.8 Login page.** Route `/login`. Form with email + password using React Hook Form + Zod (email format, password required). Show the server error (wrong password, locked account after 5 failures) in a red box. Disable the button while submitting.
   *Learn:* controlled vs uncontrolled inputs, `zodResolver`, `useMutation`.
   *Done when:* wrong password shows an error, right password logs the role in the console and navigates to `/`. Test the lockout by failing 5 times.
 
@@ -116,26 +116,26 @@ frontend/src/
 
 ## Phase F2 – Layout, routing and guards (maps to 9.3)
 
-- [ ] **F2.1 Router skeleton.** Use `createBrowserRouter`. Routes: `/login`, `/` (dashboard placeholder), `/pos`, `/members`, `/products`, `/403`, `*` → 404 page.
+- [x] **F2.1 Router skeleton.** Use `createBrowserRouter`. Routes: `/login`, `/` (dashboard placeholder), `/pos`, `/members`, `/products`, `/403`, `*` → 404 page.
   *Done when:* typing each URL shows its placeholder page.
 
-- [ ] **F2.2 ProtectedRoute.** If not authenticated, redirect to `/login` and remember the wanted URL (`state.from`). After login, go back there.
+- [x] **F2.2 ProtectedRoute.** If not authenticated, redirect to `/login` and remember the wanted URL (`state.from`). After login, go back there.
   *Done when:* opening `/pos` while logged out sends you to login, then returns to `/pos`.
 
-- [ ] **F2.3 RoleRoute.** `<RoleRoute allow={['SUPER_ADMIN','PKSF_ADMIN']}>`: wrong role → `/403`.
+- [x] **F2.3 RoleRoute.** `<RoleRoute allow={['SUPER_ADMIN','PKSF_ADMIN']}>`: wrong role → `/403`.
   *Learn:* hiding UI is cosmetic; the server still enforces (SRS §6.3).
   *Done when:* log in as a `PKSF_VIEWER` (create one via Swagger `/users`) and see the 403 page on an admin-only route.
 
-- [ ] **F2.4 AppLayout.** Sidebar + top bar + `<Outlet />`. Top bar shows email, role badge and a Logout button (calls `/auth/logout`, clears tokens, goes to `/login`).
+- [x] **F2.4 AppLayout.** Sidebar + top bar + `<Outlet />`. Top bar shows email, role badge and a Logout button (calls `/auth/logout`, clears tokens, goes to `/login`).
   *Done when:* logout works and the refresh token is rejected afterwards (try it in Swagger).
 
-- [ ] **F2.5 Role-based menu.** One config array: `{label, path, roles[]}`. Sidebar renders only what the role may see.
+- [x] **F2.5 Role-based menu.** One config array: `{label, path, roles[]}`. Sidebar renders only what the role may see.
   *Done when:* admin sees Users; viewer does not.
 
-- [ ] **F2.6 Error boundary + 403/404 pages.** Add a root `errorElement` so a thrown error shows a friendly page instead of a white screen.
+- [x] **F2.6 Error boundary + 403/404 pages.** Add a root `errorElement` so a thrown error shows a friendly page instead of a white screen.
   *Done when:* throwing inside a component shows the fallback page.
 
-- [ ] **F2.7 Session on reload.** Decide and implement what happens on F5: either (a) logged out, or (b) refresh token in `sessionStorage` and an initial "restoring session" screen that calls refresh.
+- [x] **F2.7 Session on reload.** Decide and implement what happens on F5: either (a) logged out, or (b) refresh token in `sessionStorage` and an initial "restoring session" screen that calls refresh.
   *Done when:* behaviour matches your decision, and the notes explain why.
 
 ---
