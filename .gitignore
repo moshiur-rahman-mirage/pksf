@@ -67,3 +67,7 @@ postgres-data/
 coverage/
 *.tmp
 .claude/settings.local.json
+
+# ===== Reference project (not part of PLST) =====
+Tasty-resturant-main/
+Tasty-resturant-main.zip
