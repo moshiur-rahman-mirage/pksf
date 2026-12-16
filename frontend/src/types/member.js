@@ -1,0 +1,3 @@
+export const GENDERS = ["MALE", "FEMALE", "OTHER"];
+
+export const MEMBER_STATUSES = ["ACTIVE", "INACTIVE", "BLACKLISTED", "EXITED"];

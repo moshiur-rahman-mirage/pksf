@@ -4,6 +4,7 @@ import { RouterProvider } from "react-router-dom";
 import "./index.css";
 import router from "./routes/Router";
 import { AuthProvider } from "./auth/AuthContext";
+import { Toaster } from "./components/ui";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -24,6 +25,7 @@ createRoot(document.getElementById("root")).render(
     <QueryClientProvider client={queryClient}>
     <AuthProvider>
       <RouterProvider router={router} />
+      <Toaster />
     </AuthProvider>
     </QueryClientProvider>
   </StrictMode>

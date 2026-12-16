@@ -1,8 +1,7 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "@/auth/AuthContext";
 
-// Ported from the restaurant Shared/Navbar/Navbar.jsx (Firebase user, theme switcher
-// and daisyUI classes removed; shows email + role from our JWT instead).
+// Ported from the restaurant Navbar (Firebase and theme switcher removed).
 export default function Navbar() {
     const { user, isAuthenticated, logout } = useAuth();
     const navigate = useNavigate();

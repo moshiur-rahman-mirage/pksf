@@ -1,8 +1,7 @@
 import axios from "axios";
 import { tokenStore } from "@/auth/tokenStore";
 
-// Plain axios (not `client`): skips our interceptors and keeps
-// client.js <-> auth.js free of a circular import.
+// Plain axios (not `client`) to skip our interceptors and avoid a circular import.
 export async function refresh() {
     const currentRefreshToken = tokenStore.getRefreshToken();
 

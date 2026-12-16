@@ -27,9 +27,7 @@ function userFromToken(token) {
     }
 }
 
-// One restore attempt per page load. StrictMode runs effects twice in dev, and the
-// backend ROTATES refresh tokens: a second refresh with the same token would fail.
-// Sharing one promise means a single /auth/refresh call.
+// One restore attempt per page load (StrictMode runs effects twice; refresh tokens rotate).
 let restorePromise = null;
 
 function restoreSession() {

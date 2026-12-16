@@ -15,7 +15,6 @@ export async function login(email, password) {
 }
 
 // DECODE JWT (decoding is NOT verifying; the server verifies the signature)
-// Returns { sub, email, role, exp }
 export function decodeJwt(token) {
     const parts = token.split(".");
 

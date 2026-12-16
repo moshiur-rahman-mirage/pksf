@@ -10,9 +10,6 @@ function toInt(value, fallback, min = 0) {
 }
 
 // Keeps list state (page, size, sort, search) in the URL query string:
-//   /pos?page=2&size=10&sort=name,asc&search=dhaka
-// Matches the backend: page is 0-based, sort is "field,asc|desc".
-// Values equal to the defaults are left out of the URL to keep it short.
 export function usePageParams(defaults = {}) {
     const base = { ...DEFAULTS, ...defaults };
     const [searchParams, setSearchParams] = useSearchParams();
@@ -23,7 +20,6 @@ export function usePageParams(defaults = {}) {
     const search = searchParams.get("search") ?? base.search;
 
     // Merge `changes` into the URL. Empty / default values are removed.
-    // `replace` swaps the history entry instead of adding one (used while typing).
     const update = useCallback(
         (changes, { replace = false } = {}) => {
             setSearchParams(
@@ -43,8 +39,7 @@ export function usePageParams(defaults = {}) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [setSearchParams, base.page, base.size, base.sort, base.search]
     );
-
-    // Changing size, sort or search can make the current page meaningless -> back to page 0.
+    // Changing size, sort or search goes back to page 0.
     const setPage = useCallback((p) => update({ page: p }), [update]);
     const setSize = useCallback((s) => update({ size: s, page: 0 }), [update]);
     const setSort = useCallback((s) => update({ sort: s, page: 0 }), [update]);
@@ -52,12 +47,14 @@ export function usePageParams(defaults = {}) {
         (s) => update({ search: s, page: 0 }, { replace: true }),
         [update]
     );
-
-    // Other filters later (district, status ...): read with searchParams, write with setFilter.
+    // Other filters (district, status ...): use setFilter(key, value).
     const setFilter = useCallback(
         (key, value) => update({ [key]: value, page: 0 }),
         [update]
     );
+
+    // Several filters at once, e.g. setFilters({ name: "", district: "" })
+    const setFilters = useCallback((changes) => update({ ...changes, page: 0 }), [update]);
 
     const clear = useCallback(() => setSearchParams({}), [setSearchParams]);
 
@@ -73,8 +70,9 @@ export function usePageParams(defaults = {}) {
             setSort,
             setSearch,
             setFilter,
+            setFilters,
             clear,
         }),
-        [page, size, sort, search, searchParams, setPage, setSize, setSort, setSearch, setFilter, clear]
+        [page, size, sort, search, searchParams, setPage, setSize, setSort, setSearch, setFilter, setFilters, clear]
     );
 }

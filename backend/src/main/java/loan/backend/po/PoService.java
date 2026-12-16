@@ -20,10 +20,10 @@ public class PoService {
     private final PoMapper poMapper;
 
     @Transactional(readOnly = true)
-    public Page<PoResponse> search(String name, String code, String district,
+    public Page<PoResponse> search(String q, String name, String code, String district,
                                    POStatus status, Pageable pageable) {
         return poRepository
-                .findAll(PoSpecifications.search(name, code, district, status), pageable)
+                .findAll(PoSpecifications.search(q, name, code, district, status), pageable)
                 .map(poMapper::toResponse);
     }
 

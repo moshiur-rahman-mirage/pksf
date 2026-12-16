@@ -30,12 +30,13 @@ public class PoController {
     private final PoService poService;
 
     @GetMapping
-    public Page<PoResponse> search(@RequestParam(required = false) String name,
+    public Page<PoResponse> search(@RequestParam(required = false) String q,
+                                   @RequestParam(required = false) String name,
                                    @RequestParam(required = false) String code,
                                    @RequestParam(required = false) String district,
                                    @RequestParam(required = false) POStatus status,
                                    @ParameterObject @PageableDefault(size = 20, sort = "id") Pageable pageable) {
-        return poService.search(name, code, district, status,
+        return poService.search(q, name, code, district, status,
                 SortWhitelist.check(pageable, SORTABLE));
     }
 

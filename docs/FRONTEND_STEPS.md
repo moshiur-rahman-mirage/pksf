@@ -24,7 +24,7 @@ A guided, learn-as-you-build plan for `D:\Learning\pksf\frontend`. It replaces S
 | Pagination | Spring `Page`: `content, totalElements, totalPages, number, size` + params `page` (0-based), `size`, `sort=field,asc` | Our table component must speak this format |
 | Errors | RFC 7807: `{title, status, detail, errors?: {field: message}}` | Show `detail`; map `errors` onto form fields |
 | 401 | Empty body | Trigger refresh or go to login |
-| Roles | `SUPER_ADMIN, PKSF_ADMIN, PKSF_VIEWER, PO_MANAGER, FIELD_OFFICER, AUDITOR` | `PO_MANAGER` and `FIELD_OFFICER` are mostly **locked out** on PO/member endpoints for now. Develop with `PKSF_ADMIN`/`SUPER_ADMIN`. |
+| Roles | `SUPER_ADMIN, PddKSF_ADMIN, PKSF_VIEWER, PO_MANAGER, FIELD_OFFICER, AUDITOR` | `PO_MANAGER` and `FIELD_OFFICER` are mostly **locked out** on PO/member endpoints for now. Develop with `PKSF_ADMIN`/`SUPER_ADMIN`. |
 | Endpoints ready | `/auth/*`, `/users`, `/pos`, `/pos/{id}/branches`, `/branches/{id}`, `/branches/{id}/officers`, `/officers/{id}`, `/members`, `/loan-products` (+ `/{id}/preview`, `/{id}/status`) | Frontend phases F1–F6 below use only these |
 | **Not ready** | Loans, repayments, reports, audit (backend Stages 5–8) | Phases F7–F9 stay blocked until those backend stages are done |
 
@@ -144,33 +144,33 @@ frontend/src/
 
 Build these once; every later page reuses them.
 
-- [ ] **F3.1 Small UI kit.** `Button` (variants, loading state), `Input`, `Select`, `Badge`, `Spinner`, `EmptyState`, `ErrorMessage`. Plain Tailwind.
+- [x] **F3.1 Small UI kit.** `Button` (variants, loading state), `Input`, `Select`, `Badge`, `Spinner`, `EmptyState`, `ErrorMessage`. Plain Tailwind.
   *Done when:* a temporary `/playground` route shows every component.
 
-- [ ] **F3.2 FormField wrapper.** Label + input + error text, wired for React Hook Form, with `htmlFor`/`id` for accessibility.
+- [x] **F3.2 FormField wrapper.** Label + input + error text, wired for React Hook Form, with `htmlFor`/`id` for accessibility.
   *Done when:* clicking the label focuses the input; error text appears under the field.
 
-- [ ] **F3.3 `useDebounce` hook.** Returns a value that updates 400 ms after the last change.
+- [x] **F3.3 `useDebounce` hook.** Returns a value that updates 400 ms after the last change.
   *Done when:* a test page logs only once after you stop typing.
 
-- [ ] **F3.4 `usePageParams` hook.** Keeps `page`, `size`, `sort`, `search` in the **URL query string** (`useSearchParams`).
+- [x] **F3.4 `usePageParams` hook.** Keeps `page`, `size`, `sort`, `search` in the **URL query string** (`useSearchParams`).
   *Learn:* why URL state is better than `useState` for lists (refresh, back button, shareable).
   *Done when:* changing a value changes the URL, and reloading keeps it.
 
-- [ ] **F3.5 `DataTable<T>`.** Generic table: `columns`, `data`, loading, empty state, clickable sortable headers (asc/desc arrow), pagination bar (prev/next, page size, "1–20 of 134").
+- [x] **F3.5 `DataTable<T>`.** Generic table: `columns`, `data`, loading, empty state, clickable sortable headers (asc/desc arrow), pagination bar (prev/next, page size, "1–20 of 134").
   *Learn:* TypeScript generics.
   *Done when:* works with fake data in `/playground`.
 
-- [ ] **F3.6 Money / date / status helpers.** `formatMoney` (BDT, 2 decimals), `formatDate`, status → badge colour map.
+- [x] **F3.6 Money / date / status helpers.** `formatMoney` (BDT, 2 decimals), `formatDate`, status → badge colour map.
   *Done when:* `formatMoney("12000")` gives `৳12,000.00` (or your chosen format) with a unit test.
 
-- [ ] **F3.7 Modal and ConfirmDialog.** Closes on Esc and backdrop click; traps focus (a simple version is fine).
+- [x] **F3.7 Modal and ConfirmDialog.** Closes on Esc and backdrop click; traps focus (a simple version is fine).
   *Done when:* a "Deactivate?" confirm works by mouse and keyboard.
 
-- [ ] **F3.8 Toasts.** Tiny toast provider: `toast.success(msg)`, `toast.error(msg)`.
+- [x] **F3.8 Toasts.** Tiny toast provider: `toast.success(msg)`, `toast.error(msg)`.
   *Done when:* toasts appear and auto-dismiss.
 
-- [ ] **F3.9 API error helper.** `getErrorMessage(err)` and `applyFieldErrors(err, setError)` that maps the backend `errors` map onto form fields.
+- [x] **F3.9 API error helper.** `getErrorMessage(err)` and `applyFieldErrors(err, setError)` that maps the backend `errors` map onto form fields.
   *Done when:* a fake 400 with `errors: {nid: "..."}` marks the `nid` field red.
 
 ---
@@ -179,52 +179,52 @@ Build these once; every later page reuses them.
 
 Pattern for every resource: **api file → types + zod schema → list page → form → detail**. Do PO thoroughly; later phases repeat it faster.
 
-- [ ] **F4.1 PO types and API.** `types`: `Po`, `PoType`, `PoStatus` (copy shapes from Swagger). `api/pos.ts`: `searchPos(params)`, `getPo(id)`, `createPo`, `updatePo`, `changePoStatus`.
+- [x] **F4.1 PO types and API.** `types`: `Po`, `PoType`, `PoStatus` (copy shapes from Swagger). `api/pos.ts`: `searchPos(params)`, `getPo(id)`, `createPo`, `updatePo`, `changePoStatus`.
   *Done when:* each function typed with no `any`.
 
-- [ ] **F4.2 PO list (read-only).** `/pos` with `useQuery(['pos', params], ...)` and `DataTable`. Columns: code, name, type, district, status, joined date.
+- [x] **F4.2 PO list (read-only).** `/pos` with `useQuery(['pos', params], ...)` and `DataTable`. Columns: code, name, type, district, status, joined date.
   *Learn:* query keys, `placeholderData: keepPreviousData` so the table doesn't flash when paging.
   *Done when:* real POs appear (create 2–3 via Swagger first).
 
-- [ ] **F4.3 Sorting + pagination wired to the server.** Header click sends `sort=name,asc`; pager changes `page`.
+- [x] **F4.3 Sorting + pagination wired to the server.** Header click sends `sort=name,asc`; pager changes `page`.
   *Done when:* the Network tab shows the matching query string; only whitelisted columns sort (backend rejects others).
 
-- [ ] **F4.4 Filters.** Name (debounced), code, district, status dropdown. Changing a filter resets to page 0. "Clear filters" button.
+- [x] **F4.4 Filters.** Name (debounced), code, district, status dropdown. Changing a filter resets to page 0. "Clear filters" button.
   *Done when:* `?district=Dhaka&page=0&size=10` appears in the URL and results match.
 
-- [ ] **F4.5 PO form schema.** Zod schema mirroring `CreatePoRequest` (check Swagger for required fields and limits).
+- [x] **F4.5 PO form schema.** Zod schema mirroring `CreatePoRequest` (check Swagger for required fields and limits).
   *Done when:* invalid input shows messages before any request is sent.
 
-- [ ] **F4.6 Create PO.** `/pos/new` with the form. `useMutation` + `invalidateQueries(['pos'])`. Server 409 (duplicate code) shows on the `code` field.
+- [x] **F4.6 Create PO.** `/pos/new` with the form. `useMutation` + `invalidateQueries(['pos'])`. Server 409 (duplicate code) shows on the `code` field.
   *Done when:* new PO appears in the list; duplicate code shows a clean error.
 
-- [ ] **F4.7 PO detail page.** `/pos/:id` shows all fields, status badge, and tabs (empty "Branches" tab for now).
+- [x] **F4.7 PO detail page.** `/pos/:id` shows all fields, status badge, and tabs (empty "Branches" tab for now).
   *Learn:* `useParams`, loading and 404 states.
   *Done when:* a non-existing id shows a "not found" state, not a crash.
 
-- [ ] **F4.8 Edit PO.** Same form component in edit mode, prefilled (`reset(data)`). Warn on leaving with unsaved changes (`useBlocker` or `beforeunload`).
+- [x] **F4.8 Edit PO.** Same form component in edit mode, prefilled (`reset(data)`). Warn on leaving with unsaved changes (`useBlocker` or `beforeunload`).
   *Done when:* edit saves, list refreshes, and dirty-warning appears.
 
-- [ ] **F4.9 Activate/deactivate.** Button + `ConfirmDialog` → `PATCH /pos/{id}/status`.
+- [x] **F4.9 Activate/deactivate.** Button + `ConfirmDialog` → `PATCH /pos/{id}/status`.
   *Done when:* status badge flips without a full reload.
 
-- [ ] **F4.10 Role-aware actions.** Hide Create/Edit/Status for `PKSF_VIEWER` and `AUDITOR`. Confirm the server still blocks them (try via Swagger as viewer).
+- [x] **F4.10 Role-aware actions.** Hide Create/Edit/Status for `PKSF_VIEWER` and `AUDITOR`. Confirm the server still blocks them (try via Swagger as viewer).
   *Done when:* viewer sees a read-only UI.
 
 ---
 
 ## Phase F5 – Branches and field officers (maps to 9.6)
 
-- [ ] **F5.1 Branch API + types.** `GET/POST /pos/{poId}/branches`, `GET/PUT /branches/{id}`.
-- [ ] **F5.2 Branches tab on PO detail.** Table inside the tab, filtered by PO.
+- [x] **F5.1 Branch API + types.** `GET/POST /pos/{poId}/branches`, `GET/PUT /branches/{id}`.
+- [x] **F5.2 Branches tab on PO detail.** Table inside the tab, filtered by PO.
   *Done when:* branches of that PO list correctly.
-- [ ] **F5.3 Branch create/edit in a modal.** Inline, no page change. Unique code per PO: show the server's 409 on the field.
+- [x] **F5.3 Branch create/edit in a modal.** Inline, no page change. Unique code per PO: show the server's 409 on the field.
   *Done when:* create and edit both work and the tab refreshes.
-- [ ] **F5.4 Branch detail page** `/branches/:id` with an "Officers" section.
-- [ ] **F5.5 Officer API + types.** `/branches/{branchId}/officers`, `/officers/{id}`, `/officers/{id}/status`.
-- [ ] **F5.6 Officer list + create/edit modal.** Officer links to a **user account**: check `CreateOfficerRequest` in Swagger. You may need a user picker (`GET /users`) or a "create user first" flow. Decide and note it.
+- [x] **F5.4 Branch detail page** `/branches/:id` with an "Officers" section.
+- [x] **F5.5 Officer API + types.** `/branches/{branchId}/officers`, `/officers/{id}`, `/officers/{id}/status`.
+- [x] **F5.6 Officer list + create/edit modal.** Officer links to a **user account**: check `CreateOfficerRequest` in Swagger. You may need a user picker (`GET /users`) or a "create user first" flow. Decide and note it.
   *Done when:* you can create an officer and see them under the branch.
-- [ ] **F5.7 Breadcrumbs.** PO → Branch → Officer, built from the route.
+- [x] **F5.7 Breadcrumbs.** PO → Branch → Officer, built from the route.
   *Done when:* clicking a crumb navigates up.
 
 ---
