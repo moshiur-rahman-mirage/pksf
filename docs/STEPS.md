@@ -101,32 +101,32 @@ Repeat this mini-loop for each entity (PO → Branch → Member):
 
 ## Stage 5 – Loan lifecycle (Days 9–10) · FR-LN
 
-- [ ] **5.1 Loan and loan_schedule tables** (Flyway) and entities.
-- [ ] **5.2 Loan number generator** (FR-LN-07).
-- [ ] **5.3 Create application** (FR-LN-01/02). Validate amount limits, member status and max active loans.
-- [ ] **5.4 State machine.** An enum with allowed transitions. Illegal moves throw a conflict error (FR-LN-04). *Done when:* a unit test covers every valid and invalid transition.
-- [ ] **5.5 Submit, approve, reject, return** endpoints. Reject needs a reason. The approver must differ from the creator.
-- [ ] **5.6 Disburse** (FR-LN-05). In one transaction: set the status, generate and save the schedule, record the fee.
-- [ ] **5.7 Integration test:** member → application → approve → disburse → schedule rows exist.
+- [x] **5.1 Loan and loan_schedule tables** (Flyway) and entities.
+- [x] **5.2 Loan number generator** (FR-LN-07).
+- [x] **5.3 Create application** (FR-LN-01/02). Validate amount limits, member status and max active loans.
+- [x] **5.4 State machine.** An enum with allowed transitions. Illegal moves throw a conflict error (FR-LN-04). *Done when:* a unit test covers every valid and invalid transition.
+- [x] **5.5 Submit, approve, reject, return** endpoints. Reject needs a reason. The approver must differ from the creator.
+- [x] **5.6 Disburse** (FR-LN-05). In one transaction: set the status, generate and save the schedule, record the fee.
+- [x] **5.7 Integration test:** member → application → approve → disburse → schedule rows exist.
 
 ---
 
 ## Stage 6 – Repayments (Days 11–12) · FR-RP
 
-- [ ] **6.1 Repayment and allocation tables and entities.**
-- [ ] **6.2 Allocation logic.** Late fee, then interest, then principal, oldest installment first. Unit-test partial, exact and advance payments.
-- [ ] **6.3 `POST /loans/{id}/repayments`** in one transaction. Update the schedule and loan outstanding.
-- [ ] **6.4 Locking** (FR-RP-08). Use a pessimistic lock on the loan row. *Done when:* a test running 20 parallel payments leaves the balance correct.
-- [ ] **6.5 Auto-close** when outstanding reaches 0.
-- [ ] **6.6 Idempotency** (FR-RP-04). Use an `Idempotency-Key` header with a Redis key. *Done when:* sending the same request twice records one payment.
-- [ ] **6.7 Reversal** (FR-RP-05), as a reversing entry.
-- [ ] **6.8 Nightly job.** `@Scheduled` job that marks overdue installments.
+- [x] **6.1 Repayment and allocation tables and entities.**
+- [x] **6.2 Allocation logic.** Late fee, then interest, then principal, oldest installment first. Unit-test partial, exact and advance payments.
+- [x] **6.3 `POST /loans/{id}/repayments`** in one transaction. Update the schedule and loan outstanding.
+- [x] **6.4 Locking** (FR-RP-08). Use a pessimistic lock on the loan row. *Done when:* a test running 20 parallel payments leaves the balance correct.
+- [x] **6.5 Auto-close** when outstanding reaches 0.
+- [x] **6.6 Idempotency** (FR-RP-04). Use an `Idempotency-Key` header with a Redis key. *Done when:* sending the same request twice records one payment.
+- [x] **6.7 Reversal** (FR-RP-05), as a reversing entry.
+- [x] **6.8 Nightly job.** `@Scheduled` job that marks overdue installments.
 
 ---
 
 ## Stage 7 – Reports and Redis cache (Days 13–14) · FR-RPT
 
-- [ ] **7.1 Dashboard SQL.** Write the KPI queries in plain SQL first (outstanding, PAR30, disbursed this month).
+- [x] **7.1 Dashboard SQL.** Write the KPI queries in plain SQL first (outstanding, PAR30, disbursed this month). See `docs/sql/dashboard_kpis.sql`.
 - [ ] **7.2 Dashboard endpoint** (FR-RPT-01) via a repository native query or projection.
 - [ ] **7.3 Chart endpoints** (FR-RPT-02): monthly trend, top POs, status distribution.
 - [ ] **7.4 Aging report** (FR-RPT-04). Use `CASE WHEN` buckets.
@@ -147,16 +147,16 @@ Repeat this mini-loop for each entity (PO → Branch → Member):
 
 ## Stage 9 – Frontend (Days 16–21)
 
-- [ ] **9.1 Axios instance** with a request interceptor (token) and a response interceptor (refresh on 401, then retry).
-- [ ] **9.2 Auth context and login page.** Keep the access token in memory.
-- [ ] **9.3 Layout and router** with a sidebar and a role-based menu. Add `ProtectedRoute` and 403/404 pages.
-- [ ] **9.4 Reusable table component** with server-side pagination and sort. Add a debounced search input.
-- [ ] **9.5 PO pages:** list, form with Zod validation, detail.
-- [ ] **9.6 Branch and officer pages** (nested under PO).
-- [ ] **9.7 Member pages:** list, form, profile, NID masking.
-- [ ] **9.8 Loan product pages** with a live schedule preview.
-- [ ] **9.9 Loan application wizard** (4 steps) plus the loan detail page with status timeline and role-aware action buttons.
-- [ ] **9.10 Repayment collect screen.**
+- [x] **9.1 Axios instance** with a request interceptor (token) and a response interceptor (refresh on 401, then retry).
+- [x] **9.2 Auth context and login page.** Keep the access token in memory.
+- [x] **9.3 Layout and router** with a sidebar and a role-based menu. Add `ProtectedRoute` and 403/404 pages.
+- [x] **9.4 Reusable table component** with server-side pagination and sort. Add a debounced search input.
+- [x] **9.5 PO pages:** list, form with Zod validation, detail.
+- [x] **9.6 Branch and officer pages** (nested under PO).
+- [x] **9.7 Member pages:** list, form, profile, NID masking.
+- [x] **9.8 Loan product pages** with a live schedule preview.
+- [x] **9.9 Loan application wizard** (4 steps) plus the loan detail page with status timeline and role-aware action buttons.
+- [x] **9.10 Repayment collect screen.**
 - [ ] **9.11 Dashboard** with KPI cards and 3 charts (Recharts).
 - [ ] **9.12 Reports page** with a CSV download button.
 - [ ] **9.13 Frontend tests.** Login form, a protected route, and wizard validation.

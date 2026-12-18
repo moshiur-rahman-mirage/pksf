@@ -231,39 +231,39 @@ Pattern for every resource: **api file → types + zod schema → list page → 
 
 ## Phase F6 – Members (maps to 9.7)
 
-- [ ] **F6.1 Member types, API, zod schema.** Include gender enum, status enum, NID rule (10, 13 or 17 digits), phone format. Match `CreateMemberRequest`.
-- [ ] **F6.2 Member list** with server paging and sorting.
-- [ ] **F6.3 Search box (debounced).** One input searching name / NID / phone (backend Step 3.6). Show "no results" and "searching..." states.
+- [x] **F6.1 Member types, API, zod schema.** Include gender enum, status enum, NID rule (10, 13 or 17 digits), phone format. Match `CreateMemberRequest`.
+- [x] **F6.2 Member list** with server paging and sorting.
+- [x] **F6.3 Search box (debounced).** One input searching name / NID / phone (backend Step 3.6). Show "no results" and "searching..." states.
   *Done when:* typing quickly sends only one request per pause.
-- [ ] **F6.4 Status filter + status chip** (`ACTIVE`, `INACTIVE`, `BLACKLISTED`, `EXITED`) with colours.
-- [ ] **F6.5 NID masking.** Show only the last 4 digits in lists (`*********1234`). Full NID only on the detail page (note: FR-MEM-08 says by permission; do the simple version first).
+- [x] **F6.4 Status filter + status chip** (`ACTIVE`, `INACTIVE`, `BLACKLISTED`, `EXITED`) with colours.
+- [x] **F6.5 NID masking.** Show only the last 4 digits in lists (`*********1234`). Full NID only on the detail page (note: FR-MEM-08 says by permission; do the simple version first).
   *Done when:* the list never shows a full NID.
-- [ ] **F6.6 Create member form.** Includes branch selection: needs a **PO → Branch** dependent dropdown (pick a PO, then load its branches).
+- [x] **F6.6 Create member form.** Includes branch selection: needs a **PO → Branch** dependent dropdown (pick a PO, then load its branches).
   *Learn:* dependent queries (`enabled: !!poId`).
   *Done when:* duplicate NID → 409 shown on the NID field.
-- [ ] **F6.7 Member profile page** with tabs: Details, Loans (placeholder), Savings (placeholder).
-- [ ] **F6.8 Edit member + change status** (`PATCH /members/{id}/status`).
+- [x] **F6.7 Member profile page** with tabs: Details, Loans (placeholder), Savings (placeholder).
+- [x] **F6.8 Edit member + change status** (`PATCH /members/{id}/status`).
 
 ---
 
 ## Phase F7 – Loan products with live preview (maps to 9.8)
 
-- [ ] **F7.1 Product types, API and list** (`/loan-products`). Show rate, method (FLAT/DECLINING), frequency, min/max, status.
-- [ ] **F7.2 Product form.** Zod rules: `min <= max`, rate > 0, tenure > 0. Money fields are strings or numbers? Decide; never use floating maths for money (display only).
-- [ ] **F7.3 Create/edit/retire product** (`/{id}/status`).
-- [ ] **F7.4 Schedule preview panel.** Inputs: principal, tenure (`n`), start date → `POST /loan-products/{id}/preview` → table of installments (no., due date, principal, interest, total, outstanding) plus totals row.
+- [x] **F7.1 Product types, API and list** (`/loan-products`). Show rate, method (FLAT/DECLINING), frequency, min/max, status.
+- [x] **F7.2 Product form.** Zod rules: `min <= max`, rate > 0, tenure > 0. Money fields are strings or numbers? Decide; never use floating maths for money (display only).
+- [x] **F7.3 Create/edit/retire product** (`/{id}/status`).
+- [x] **F7.4 Schedule preview panel.** Inputs: principal, tenure (`n`), start date → `POST /loan-products/{id}/preview` → table of installments (no., due date, principal, interest, total, outstanding) plus totals row.
   *Done when:* 12,000 at 12% for 12 months FLAT matches the number in your backend test.
-- [ ] **F7.5 Debounced live preview** while typing, with loading and error states.
-- [ ] **F7.6 Compare Flat vs Declining** side by side (call preview for two products). Optional but great for understanding the domain.
+- [x] **F7.5 Debounced live preview** while typing, with loading and error states.
+- [x] **F7.6 Compare Flat vs Declining** side by side (call preview for two products). Optional but great for understanding the domain.
 
 ---
 
 ## Phase F8 – Users admin and polish (supports 2.8)
 
-- [ ] **F8.1 Users list** (`SUPER_ADMIN` only): username, email, role, enabled.
-- [ ] **F8.2 Create user form** (role dropdown, password rules from `CreateUserRequest`).
-- [ ] **F8.3 Edit user + change password + deactivate** (`PATCH /users/{id}`, `PUT /users/{id}/password`, `DELETE /users/{id}`).
-- [ ] **F8.4 Global loading/error polish.** Top progress bar on fetching (`useIsFetching`), consistent empty states, no unhandled promise errors.
+- [x] **F8.1 Users list** (`SUPER_ADMIN` only): username, email, role, enabled.
+- [x] **F8.2 Create user form** (role dropdown, password rules from `CreateUserRequest`).
+- [x] **F8.3 Edit user + change password + deactivate** (`PATCH /users/{id}`, `PUT /users/{id}/password`, `DELETE /users/{id}`).
+- [x] **F8.4 Global loading/error polish.** Top progress bar on fetching (`useIsFetching`), consistent empty states, no unhandled promise errors.
 - [ ] **F8.5 Responsive + accessibility pass.** Works at 360 px width; every input has a label; everything reachable by keyboard; no console warnings.
 
 ---
@@ -288,18 +288,19 @@ Do a first round now (login, guard, table), the rest after new features exist.
 These need endpoints that do not exist yet.
 
 ### Phase F10 – Loans (needs backend Stage 5) · maps to 9.9
-- [ ] **F10.1 Loans list** with status tabs and filters.
-- [ ] **F10.2 Application wizard, step 1–2:** pick member (typeahead) → pick product.
-- [ ] **F10.3 Wizard step 3:** amount + tenure with validation against product limits and a live schedule preview.
-- [ ] **F10.4 Wizard step 4:** guarantor + review → submit. Keep wizard state in one `useReducer`/form object; allow Back without losing data.
-- [ ] **F10.5 Loan detail:** summary, schedule table, status **timeline**.
-- [ ] **F10.6 Role-aware action buttons** (submit / approve / reject with reason / return / disburse), shown only when the state machine allows it for that role. Show 409 errors nicely.
+- [x] **F10.1 Loans list** with status tabs and filters.
+- [x] **F10.2 Application wizard, step 1–2:** pick member (typeahead) → pick product.
+- [x] **F10.3 Wizard step 3:** amount + tenure with validation against product limits and a live schedule preview.
+- [x] **F10.4 Wizard step 4:** guarantor + review → submit. Keep wizard state in one `useReducer`/form object; allow Back without losing data.
+- [x] **F10.5 Loan detail:** summary, schedule table, status **timeline**.
+- [x] **F10.6 Role-aware action buttons** (submit / approve / reject with reason / return / disburse), shown only when the state machine allows it for that role. Show 409 errors nicely.
+  *Note: no guarantor yet (the backend has no guarantor field), so step 4 is review and submit only. F8.5 (360 px and keyboard pass) is not ticked because it has not been checked in a browser.*
 
 ### Phase F11 – Repayments (needs backend Stage 6) · maps to 9.10
-- [ ] **F11.1 Repayment history table** on the loan page.
-- [ ] **F11.2 Quick-collect screen:** search member → pick loan → show amount due → submit.
-- [ ] **F11.3 Send an `Idempotency-Key` header** (generate a UUID per form submit); double-click must not double-post.
-- [ ] **F11.4 Reverse repayment** (manager only, reason required).
+- [x] **F11.1 Repayment history table** on the loan page.
+- [x] **F11.2 Quick-collect screen:** search member → pick loan → show amount due → submit.
+- [x] **F11.3 Send an `Idempotency-Key` header** (generate a UUID per form submit); double-click must not double-post.
+- [x] **F11.4 Reverse repayment** (manager only, reason required).
 
 ### Phase F12 – Dashboard and reports (needs backend Stage 7) · maps to 9.11, 9.12
 - [ ] **F12.1 KPI cards** (outstanding, PAR30, disbursed this month, collection rate).
