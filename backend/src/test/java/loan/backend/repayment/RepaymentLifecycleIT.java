@@ -17,6 +17,7 @@ import loan.backend.member.MemberRepository;
 import loan.backend.product.ProductService;
 import loan.backend.product.ProductStatus;
 import loan.backend.product.dto.ProductResponse;
+import loan.backend.report.DashboardService;
 import loan.backend.repayment.dto.RecordRepaymentRequest;
 import loan.backend.repayment.dto.RepaymentResponse;
 import org.junit.jupiter.api.Test;
@@ -45,7 +46,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /** Real Postgres and real Redis: locking, idempotency, reversal and the overdue job. */
 @SpringBootTest(properties = {
         "spring.flyway.enabled=true",
-        "spring.autoconfigure.exclude=",
+        "spring.autoconfigure.exclude=org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration,org.springframework.boot.data.mongodb.autoconfigure.DataMongoAutoConfiguration,org.springframework.boot.data.mongodb.autoconfigure.DataMongoRepositoriesAutoConfiguration,org.springframework.boot.mongodb.autoconfigure.health.MongoHealthContributorAutoConfiguration",
         "spring.jpa.hibernate.ddl-auto=validate",
         "app.jwt.secret=dGVzdC1zZWNyZXQtdGVzdC1zZWNyZXQtdGVzdC1zZWNyZXQtMTIzNDU2",
         "app.jwt.expiration-ms=900000",
@@ -81,6 +82,7 @@ class RepaymentLifecycleIT {
     @Autowired MemberRepository memberRepository;
     @Autowired BranchRepository branchRepository;
     @Autowired ProductService productService;
+    @Autowired DashboardService dashboardService;
 
     private int nidCounter = 0;
 
@@ -144,6 +146,23 @@ class RepaymentLifecycleIT {
         assertThat(closed.outstandingAmount()).isEqualByComparingTo("0.00");
         assertThat(scheduleRepository.findByLoanIdOrderByInstallmentNo(loan.id()))
                 .allMatch(s -> "PAID".equals(s.getStatus()));
+    }
+
+    @Test
+    void dashboardCacheIsClearedAfterDisbursementRepaymentAndReversal() {
+        BigDecimal before = dashboardService.dashboard(null).outstanding();
+        assertThat(dashboardService.dashboard(null).outstanding()).isEqualByComparingTo(before);   // second call: from cache
+
+        LoanResponse loan = disbursedLoan(LocalDate.now());
+        BigDecimal afterDisburse = dashboardService.dashboard(null).outstanding();
+        assertThat(afterDisburse).isEqualByComparingTo(before.add(loan.totalPayable()));
+
+        RepaymentResponse payment = repaymentService.record(loan.id(), pay("700.00"), "officer_rina", null);
+        BigDecimal afterPayment = dashboardService.dashboard(null).outstanding();
+        assertThat(afterPayment).isEqualByComparingTo(afterDisburse.subtract(new BigDecimal("700.00")));
+
+        repaymentService.reverse(payment.id(), "entered by mistake", "po_manager");
+        assertThat(dashboardService.dashboard(null).outstanding()).isEqualByComparingTo(afterDisburse);
     }
 
     @Test

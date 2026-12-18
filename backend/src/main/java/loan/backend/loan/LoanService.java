@@ -1,5 +1,6 @@
 package loan.backend.loan;
 
+import loan.backend.audit.AuditPublisher;
 import loan.backend.branch.Branch;
 import loan.backend.common.exception.BadRequestException;
 import loan.backend.common.exception.BusinessConflictException;
@@ -13,6 +14,7 @@ import loan.backend.product.ProductService;
 import loan.backend.product.ProductStatus;
 import loan.backend.product.schedule.Installment;
 import loan.backend.product.schedule.ScheduleCalculators;
+import loan.backend.report.ReportCacheEvictor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -45,6 +47,8 @@ public class LoanService {
     private final MemberRepository memberRepository;
     private final ProductService productService;
     private final ScheduleCalculators scheduleCalculators;
+    private final ReportCacheEvictor reportCache;
+    private final AuditPublisher audit;
 
     @Value("${app.loan.max-active-loans:3}")
     private int maxActiveLoans;
@@ -116,7 +120,9 @@ public class LoanService {
 
         Loan saved = loanRepository.save(loan);
         recordEvent(saved, null, LoanStatus.DRAFT, actor, null);
-        return LoanResponse.from(saved);
+        LoanResponse created = LoanResponse.from(saved);
+        audit.publish("Loan", saved.getId(), "CREATE", null, created);
+        return created;
     }
 
     /** Edit while the application is still with the field officer (DRAFT or RETURNED). */
@@ -126,6 +132,7 @@ public class LoanService {
             throw new BusinessConflictException("Only a DRAFT or RETURNED loan can be edited");
         }
         productService.validateTerms(loan.getProduct(), req.amount(), req.tenure());
+        LoanResponse before = LoanResponse.from(loan);
 
         loan.setRequestedAmount(req.amount());
         loan.setTenure(req.tenure());
@@ -133,21 +140,25 @@ public class LoanService {
         loan.setGuarantorName(req.guarantorName().trim());
         loan.setGuarantorPhone(req.guarantorPhone());
         loan.setGuarantorRelation(req.guarantorRelation());
-        return LoanResponse.from(loan);
+        LoanResponse after = LoanResponse.from(loan);
+        audit.publish("Loan", id, "UPDATE", before, after);
+        return after;
     }
 
     // ---------- workflow (FR-LN-03, FR-LN-04, FR-LN-06) ----------
 
     public LoanResponse submit(Long id, String actor) {
         Loan loan = getOrThrow(id);
+        LoanResponse before = LoanResponse.from(loan);
         move(loan, LoanStatus.SUBMITTED, actor, null);
         loan.setSubmittedAt(LocalDateTime.now());
-        return LoanResponse.from(loan);
+        return audited("SUBMIT", loan, before);
     }
 
     public LoanResponse approve(Long id, ApproveLoanRequest req, String actor) {
         Loan loan = getOrThrow(id);
         loan.getStatus().requireMoveTo(LoanStatus.APPROVED);
+        LoanResponse before = LoanResponse.from(loan);
 
         if (actor.equals(loan.getAppliedBy())) {
             throw new BusinessConflictException("The approver must be a different person from the one who created the application");
@@ -163,19 +174,21 @@ public class LoanService {
 
         loan.setApprovedAmount(approved);
         decide(loan, LoanStatus.APPROVED, actor, null);
-        return LoanResponse.from(loan);
+        return audited("APPROVE", loan, before);
     }
 
     public LoanResponse reject(Long id, DecisionRequest req, String actor) {
         Loan loan = getOrThrow(id);
+        LoanResponse before = LoanResponse.from(loan);
         decide(loan, LoanStatus.REJECTED, actor, req.reason());
-        return LoanResponse.from(loan);
+        return audited("REJECT", loan, before);
     }
 
     public LoanResponse returnForCorrection(Long id, DecisionRequest req, String actor) {
         Loan loan = getOrThrow(id);
+        LoanResponse before = LoanResponse.from(loan);
         decide(loan, LoanStatus.RETURNED, actor, req.reason());
-        return LoanResponse.from(loan);
+        return audited("RETURN", loan, before);
     }
 
     // ---------- disbursement (FR-LN-05) ----------
@@ -184,6 +197,7 @@ public class LoanService {
     public LoanResponse disburse(Long id, DisburseRequest req, String actor) {
         Loan loan = getOrThrow(id);
         loan.getStatus().requireMoveTo(LoanStatus.DISBURSED);
+        LoanResponse before = LoanResponse.from(loan);
 
         LocalDate date = req.date() != null ? req.date() : LocalDate.now();
         BigDecimal amount = loan.effectiveAmount();
@@ -215,7 +229,8 @@ public class LoanService {
         loan.setDisbursementMethod(req.method());
         loan.setDisbursementRef(req.reference());
         move(loan, LoanStatus.DISBURSED, actor, null);
-        return LoanResponse.from(loan);
+        reportCache.evictAll();
+        return audited("DISBURSE", loan, before);
     }
 
     // ---------- helpers ----------
@@ -234,6 +249,13 @@ public class LoanService {
     }
 
     /** The only place that changes a loan's status: checks the state machine and writes the history. */
+    /** FR-AUD-01: records the state change with the loan as it was and as it is now. */
+    private LoanResponse audited(String action, Loan loan, LoanResponse before) {
+        LoanResponse after = LoanResponse.from(loan);
+        audit.publish("Loan", loan.getId(), action, before, after);
+        return after;
+    }
+
     private void move(Loan loan, LoanStatus next, String actor, String reason) {
         LoanStatus from = loan.getStatus();
         from.requireMoveTo(next);

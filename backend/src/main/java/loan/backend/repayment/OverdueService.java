@@ -5,6 +5,7 @@ import loan.backend.loan.LoanRepository;
 import loan.backend.loan.LoanSchedule;
 import loan.backend.loan.LoanScheduleRepository;
 import loan.backend.loan.LoanStatus;
+import loan.backend.report.ReportCacheEvictor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +22,7 @@ public class OverdueService {
 
     private final LoanRepository loanRepository;
     private final LoanScheduleRepository scheduleRepository;
+    private final ReportCacheEvictor reportCache;
 
     /** Loans that have at least one unpaid installment due before today. */
     @Transactional(readOnly = true)
@@ -51,6 +53,9 @@ public class OverdueService {
                 s.setLateFeeDue(fee);
                 loan.setOutstandingAmount(loan.getOutstandingAmount().add(fee));
             }
+        }
+        if (marked > 0) {
+            reportCache.evictAll();   // late fees raise the outstanding and move loans between aging buckets
         }
         return marked;
     }

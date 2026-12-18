@@ -1,5 +1,6 @@
 package loan.backend.repayment;
 
+import loan.backend.audit.AuditPublisher;
 import loan.backend.common.exception.BadRequestException;
 import loan.backend.common.exception.BusinessConflictException;
 import loan.backend.common.exception.ResourceNotFoundException;
@@ -10,6 +11,7 @@ import loan.backend.loan.LoanRepository;
 import loan.backend.loan.LoanSchedule;
 import loan.backend.loan.LoanScheduleRepository;
 import loan.backend.loan.LoanStatus;
+import loan.backend.report.ReportCacheEvictor;
 import loan.backend.repayment.RepaymentAllocator.Due;
 import loan.backend.repayment.RepaymentAllocator.Part;
 import loan.backend.repayment.dto.DueResponse;
@@ -39,11 +41,14 @@ public class RepaymentService {
     private final RepaymentRepository repaymentRepository;
     private final RepaymentAllocationRepository allocationRepository;
     private final IdempotencyStore idempotencyStore;
+    private final ReportCacheEvictor reportCache;
+    private final AuditPublisher audit;
     private final TransactionTemplate tx;
 
     public RepaymentService(LoanRepository loanRepository, LoanScheduleRepository scheduleRepository,
                             LoanEventRepository eventRepository, RepaymentRepository repaymentRepository,
                             RepaymentAllocationRepository allocationRepository, IdempotencyStore idempotencyStore,
+                            ReportCacheEvictor reportCache, AuditPublisher audit,
                             PlatformTransactionManager txManager) {
         this.loanRepository = loanRepository;
         this.scheduleRepository = scheduleRepository;
@@ -51,6 +56,8 @@ public class RepaymentService {
         this.repaymentRepository = repaymentRepository;
         this.allocationRepository = allocationRepository;
         this.idempotencyStore = idempotencyStore;
+        this.reportCache = reportCache;
+        this.audit = audit;
         this.tx = new TransactionTemplate(txManager);
     }
 
@@ -122,6 +129,8 @@ public class RepaymentService {
 
     private RepaymentResponse doRecord(Long loanId, RecordRepaymentRequest req, String actor, String idempotencyKey) {
         Loan loan = lockLoan(loanId);
+        BigDecimal outstandingBefore = loan.getOutstandingAmount();
+        LoanStatus statusBefore = loan.getStatus();
         if (loan.getStatus() != LoanStatus.DISBURSED) {
             throw new BusinessConflictException("Repayments can only be recorded on a DISBURSED loan (status is "
                     + loan.getStatus() + ")");
@@ -157,6 +166,8 @@ public class RepaymentService {
         if (loan.getOutstandingAmount().signum() == 0) {
             closeLoan(loan, actor);   // FR-RP-06 / FR-LN-10: paid in full
         }
+        reportCache.evictAll();
+        auditPayment("PAYMENT", repayment, loan, statusBefore, outstandingBefore);
         return toResponses(List.of(repayment)).get(0);
     }
 
@@ -168,6 +179,8 @@ public class RepaymentService {
             Repayment original = repaymentRepository.findById(repaymentId)
                     .orElseThrow(() -> new ResourceNotFoundException("Repayment not found: " + repaymentId));
             Loan loan = lockLoan(original.getLoan().getId());
+            BigDecimal outstandingBefore = loan.getOutstandingAmount();
+            LoanStatus statusBefore = loan.getStatus();
 
             if (original.getType() != RepaymentType.PAYMENT) {
                 throw new BusinessConflictException("Only a payment can be reversed");
@@ -202,11 +215,28 @@ public class RepaymentService {
 
             original.setReversed(true);
             loan.setOutstandingAmount(loan.getOutstandingAmount().add(original.getAmount()));
+            reportCache.evictAll();
+            auditPayment("REVERSAL", reversal, loan, statusBefore, outstandingBefore);
             return toResponses(List.of(reversal)).get(0);
         });
     }
 
     // ---------- helpers ----------
+
+    /** Audit entry for a payment or reversal: the loan balance and status before and after. */
+    private void auditPayment(String action, Repayment r, Loan loan, LoanStatus statusBefore, BigDecimal outstandingBefore) {
+        Map<String, Object> before = new java.util.LinkedHashMap<>();
+        before.put("loanStatus", statusBefore.name());
+        before.put("outstandingAmount", outstandingBefore);
+        Map<String, Object> after = new java.util.LinkedHashMap<>();
+        after.put("loanId", loan.getId());
+        after.put("receiptNo", r.getReceiptNo());
+        after.put("amount", r.getAmount());
+        after.put("method", r.getMethod().name());
+        after.put("loanStatus", loan.getStatus().name());
+        after.put("outstandingAmount", loan.getOutstandingAmount());
+        audit.publish("Repayment", r.getId(), action, before, after);
+    }
 
     /** Writes the allocation rows and moves the paid amounts on the installments. sign: +1 payment, -1 reversal. */
     private void applyParts(Loan loan, List<LoanSchedule> schedule, Repayment repayment, List<Part> parts, int sign) {

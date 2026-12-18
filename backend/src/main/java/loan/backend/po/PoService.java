@@ -1,5 +1,6 @@
 package loan.backend.po;
 
+import loan.backend.audit.AuditPublisher;
 import loan.backend.common.exception.BusinessConflictException;
 import loan.backend.common.exception.ResourceNotFoundException;
 import loan.backend.po.dto.CreatePoRequest;
@@ -18,6 +19,7 @@ public class PoService {
 
     private final PoRepository poRepository;
     private final PoMapper poMapper;
+    private final AuditPublisher audit;
 
     @Transactional(readOnly = true)
     public Page<PoResponse> search(String q, String name, String code, String district,
@@ -39,7 +41,9 @@ public class PoService {
         if (hasText(req.registrationNo()) && poRepository.existsByRegistrationNo(req.registrationNo())) {
             throw new BusinessConflictException("Registration number already in use");
         }
-        return poMapper.toResponse(poRepository.save(poMapper.toEntity(req)));
+        PoResponse created = poMapper.toResponse(poRepository.save(poMapper.toEntity(req)));
+        audit.publish("PO", created.id(), "CREATE", null, created);
+        return created;
     }
 
     public PoResponse update(Long id, UpdatePoRequest req) {
@@ -48,14 +52,20 @@ public class PoService {
                 && poRepository.existsByRegistrationNoAndIdNot(req.registrationNo(), id)) {
             throw new BusinessConflictException("Registration number already in use");
         }
+        PoResponse before = poMapper.toResponse(po);
         poMapper.updateEntity(req, po);
-        return poMapper.toResponse(po);
+        PoResponse after = poMapper.toResponse(po);
+        audit.publish("PO", id, "UPDATE", before, after);
+        return after;
     }
 
     public PoResponse changeStatus(Long id, POStatus status) {
         PO po = getOrThrow(id);
+        PoResponse before = poMapper.toResponse(po);
         po.setStatus(status);
-        return poMapper.toResponse(po);
+        PoResponse after = poMapper.toResponse(po);
+        audit.publish("PO", id, "STATUS_CHANGE", before, after);
+        return after;
     }
 
     /** Used by other services (e.g. branches) that need a PO entity. */

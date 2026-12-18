@@ -127,21 +127,21 @@ Repeat this mini-loop for each entity (PO → Branch → Member):
 ## Stage 7 – Reports and Redis cache (Days 13–14) · FR-RPT
 
 - [x] **7.1 Dashboard SQL.** Write the KPI queries in plain SQL first (outstanding, PAR30, disbursed this month). See `docs/sql/dashboard_kpis.sql`.
-- [ ] **7.2 Dashboard endpoint** (FR-RPT-01) via a repository native query or projection.
+- [x] **7.2 Dashboard endpoint** (FR-RPT-01) via a repository native query or projection.
 - [ ] **7.3 Chart endpoints** (FR-RPT-02): monthly trend, top POs, status distribution.
 - [ ] **7.4 Aging report** (FR-RPT-04). Use `CASE WHEN` buckets.
-- [ ] **7.5 Cache-aside** (FR-RPT-07). `@Cacheable` with Redis and a 5 min TTL. *Done when:* the second call is much faster.
-- [ ] **7.6 Eviction.** Clear the affected cache keys after a disbursement or repayment. Add a test.
+- [x] **7.5 Cache-aside** (FR-RPT-07). `@Cacheable` with Redis and a 5 min TTL. *Done when:* the second call is much faster.
+- [x] **7.6 Eviction.** Clear the affected cache keys after a disbursement or repayment. Add a test.
 - [ ] **7.7 CSV export** (FR-RPT-05).
 
 ---
 
 ## Stage 8 – Audit with MongoDB (Day 15) · FR-AUD
 
-- [ ] **8.1 `AuditLog` document** and repository.
-- [ ] **8.2 Publish events.** Services publish an `AuditEvent`, and an `@EventListener` saves it to Mongo (use `@Async`).
-- [ ] **8.3 Record before/after** for loan state changes and PO/member updates.
-- [ ] **8.4 `GET /audit-logs`** with filters, for the `AUDITOR` role only.
+- [x] **8.1 `AuditLog` document** and repository.
+- [x] **8.2 Publish events.** Services publish an `AuditEvent`, and an `@EventListener` saves it to Mongo (use `@Async`).
+- [x] **8.3 Record before/after** for loan state changes and PO/member updates.
+- [x] **8.4 `GET /audit-logs`** with filters, for the `AUDITOR` role only.
 
 ---
 
